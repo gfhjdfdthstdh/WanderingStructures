@@ -38,8 +38,12 @@ public final class GuardianRenderers {
             @Override public void extractRenderState(GuardianMob entity, GuardianModel.RenderState state, float partialTicks) {
                 super.extractRenderState(entity, state, partialTicks);
                 state.role = entity.getRole();
+                state.treeBoss = entity.isTreeBoss();
             }
             @Override public Identifier getTextureLocation(GuardianModel.RenderState state) {
+                if (state.treeBoss) {
+                    return Identifier.fromNamespaceAndPath(WanderingStructures.MOD_ID, "textures/entity/angry_oak.png");
+                }
                 String texture = switch (state.role) {
                     case HUNTER -> "hunter";
                     case WOODLAND -> "woodland_avenger";
