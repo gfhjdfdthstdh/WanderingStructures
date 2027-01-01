@@ -12,6 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.resources.ResourceLocation;
+import dev.wanderingstructures.WanderingStructures;
 
 public class GuardianMob extends Monster {
     private final GuardianRole role;
@@ -30,7 +32,8 @@ public class GuardianMob extends Monster {
                 .add(Attributes.MOVEMENT_SPEED, role.speed)
                 .add(Attributes.ATTACK_DAMAGE, role.damage)
                 .add(Attributes.FOLLOW_RANGE, 32.0)
-                .add(Attributes.ARMOR, role == GuardianRole.MANOR || role == GuardianRole.TOWER ? 8.0 : 2.0);
+                .add(Attributes.ARMOR, role == GuardianRole.MANOR || role == GuardianRole.TOWER ? 8.0 : 2.0)
+                .add(Attributes.SCALE, role.scale);
     }
 
     @Override
@@ -55,6 +58,7 @@ public class GuardianMob extends Monster {
             scaleAttribute(Attributes.MAX_HEALTH, role.health * multiplier);
             scaleAttribute(Attributes.ATTACK_DAMAGE, role.damage * multiplier);
             scaleAttribute(Attributes.ARMOR, (role == GuardianRole.MANOR || role == GuardianRole.TOWER ? 8.0D : 2.0D) * (0.75D + multiplier * 0.25D));
+            scaleAttribute(Attributes.SCALE, role.scale * (0.9D + multiplier * 0.1D));
             setHealth(getMaxHealth());
             distanceScaled = true;
         }
@@ -112,6 +116,20 @@ public class GuardianMob extends Monster {
             teleportTo(getX() + random.nextInt(9) - 4, getY(), getZ() + random.nextInt(9) - 4);
         }
         return hurt;
+    }
+
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        String table = switch (role) {
+            case HUNTER -> "hunter";
+            case WOODLAND -> "woodland_avenger";
+            case MANOR -> "manor_guard";
+            case TOWER -> "tower_lord";
+            case SKY -> "sky_sentinel";
+            case PRIEST -> "dark_priest";
+        };
+        return ResourceLocation.fromNamespaceAndPath(WanderingStructures.MOD_ID, "entities/" + table);
     }
 
     @Override
