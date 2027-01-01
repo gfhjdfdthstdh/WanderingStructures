@@ -2,6 +2,9 @@ package dev.wanderingstructures.entity;
 
 import dev.wanderingstructures.WanderingStructures;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.monster.Monster;
@@ -30,7 +33,7 @@ public final class ModEntities {
                         MobCategory.MONSTER)
                 .sized(0.72F, 1.95F)
                 .clientTrackingRange(10)
-                .build(WanderingStructures.MOD_ID + ":" + name));
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(WanderingStructures.MOD_ID, name))));
     }
 
     public static void register(IEventBus bus) {
