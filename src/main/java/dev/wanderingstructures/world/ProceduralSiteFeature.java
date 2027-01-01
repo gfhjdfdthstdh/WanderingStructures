@@ -3,18 +3,25 @@ package dev.wanderingstructures.world;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public class ProceduralSiteFeature extends Feature<NoneFeatureConfiguration> {
-    public ProceduralSiteFeature(Codec<NoneFeatureConfiguration> codec) {
+public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguration> {
+    public enum Theme {
+        WATCHTOWER, MANOR, SHRINE, HUNTER_CAMP, OBSERVATORY, CRYPT, QUARRY, ROADSIDE_RUIN
+    }
+
+    private final Theme theme;
+
+    public ProceduralSiteFeature(Codec<NoneFeatureConfiguration> codec, Theme theme) {
         super(codec);
+        this.theme = theme;
     }
 
     @Override
@@ -22,53 +29,180 @@ public class ProceduralSiteFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
-        int width = 7 + random.nextInt(8);
-        int depth = 7 + random.nextInt(8);
-        int height = 4 + random.nextInt(3);
 
-        BlockState floor = random.nextBoolean() ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
-        BlockState wall = random.nextBoolean() ? Blocks.OAK_PLANKS.defaultBlockState() : Blocks.COBBLED_DEEPSLATE.defaultBlockState();
-        BlockState roof = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        int width = switch (theme) {
+            case MANOR -> 13 + random.nextInt(3);
+            case QUARRY -> 13 + random.nextInt(4);
+            case HUNTER_CAMP -> 9 + random.nextInt(4);
+            default -> 7 + random.nextInt(4);
+        };
+        int depth = switch (theme) {
+            case MANOR -> 11 + random.nextInt(3);
+            case OBSERVATORY -> 11 + random.nextInt(3);
+            case HUNTER_CAMP -> 8 + random.nextInt(3);
+            default -> 7 + random.nextInt(4);
+        };
+        int height = switch (theme) {
+            case WATCHTOWER -> 13 + random.nextInt(7);
+            case MANOR -> 6 + random.nextInt(2);
+            case OBSERVATORY -> 7;
+            case CRYPT -> 4;
+            default -> 4 + random.nextInt(3);
+        };
 
-        // Avoid carving into water, lava, or steep terrain.
+        BlockState floor = switch (theme) {
+            case SHRINE -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            case CRYPT -> Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+            case QUARRY -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+            default -> random.nextBoolean() ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        };
+        BlockState wall = switch (theme) {
+            case WATCHTOWER -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+            case MANOR -> Blocks.DARK_OAK_PLANKS.defaultBlockState();
+            case SHRINE -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            case HUNTER_CAMP -> Blocks.SPRUCE_LOG.defaultBlockState();
+            case OBSERVATORY -> Blocks.STONE_BRICKS.defaultBlockState();
+            case CRYPT -> Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+            case QUARRY -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+            case ROADSIDE_RUIN -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        };
+        BlockState roof = switch (theme) {
+            case WATCHTOWER, CRYPT -> Blocks.DEEPSLATE_TILES.defaultBlockState();
+            case MANOR, HUNTER_CAMP -> Blocks.SPRUCE_PLANKS.defaultBlockState();
+            case SHRINE -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            case OBSERVATORY -> Blocks.COPPER_BLOCK.defaultBlockState();
+            case QUARRY -> Blocks.OAK_FENCE.defaultBlockState();
+            case ROADSIDE_RUIN -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+        };
+
+        // Reject waterlogged or lava-covered sites before modifying terrain.
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
                 BlockPos ground = origin.offset(x, -1, z);
                 if (!level.getFluidState(ground).isEmpty()) return false;
-                level.setBlock(ground, floor, 2);
             }
         }
 
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < depth; z++) {
-                    boolean edge = x == 0 || z == 0 || x == width - 1 || z == depth - 1;
-                    BlockPos pos = origin.offset(x, y, z);
-                    if (y == 0 || y == height - 1) {
-                        if (y == height - 1) level.setBlock(pos, roof, 2);
-                        else if (edge) level.setBlock(pos, wall, 2);
-                    } else if (edge && random.nextFloat() > 0.18F) {
-                        level.setBlock(pos, wall, 2);
-                    }
-                }
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                level.setBlock(origin.offset(x, -1, z), floor, 2);
             }
         }
 
-        // Random partition creates a different interior layout per placement.
-        if (width > 9 && random.nextBoolean()) {
-            int divider = 2 + random.nextInt(width - 4);
-            for (int z = 1; z < depth - 1; z++) {
-                if (z != depth / 2) level.setBlock(origin.offset(divider, 1, z), wall, 2);
-            }
+        switch (theme) {
+            case HUNTER_CAMP -> buildCamp(level, origin, width, depth, wall, roof, random);
+            case QUARRY -> buildQuarry(level, origin, width, depth, wall, random);
+            case ROADSIDE_RUIN -> buildRuin(level, origin, width, depth, wall, roof, random);
+            default -> buildBuilding(level, origin, width, depth, height, wall, roof, random);
         }
-        // Doorway and a simple chest reward point.
-        level.setBlock(origin.offset(width / 2, 1, 0), Blocks.AIR.defaultBlockState(), 2);
-        level.setBlock(origin.offset(width / 2, 2, 0), Blocks.AIR.defaultBlockState(), 2);
-        BlockPos chestPos = origin.offset(width / 2, 1, depth - 2);
+
+        BlockPos chestPos = origin.offset(width / 2, 1, Math.max(2, depth - 2));
+        if (theme == Theme.WATCHTOWER) chestPos = origin.offset(width / 2, Math.max(2, height - 2), depth / 2);
+        if (theme == Theme.QUARRY) chestPos = origin.offset(width / 2, 1, depth / 2);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
         if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
             chest.setLootTable(ResourceLocation.fromNamespaceAndPath("wanderingstructures", "chests/site_cache"), random.nextLong());
         }
         return true;
+    }
+
+    private void buildBuilding(WorldGenLevel level, BlockPos origin, int width, int depth, int height,
+                               BlockState wall, BlockState roof, RandomSource random) {
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < depth; z++) {
+                    boolean edge = x == 0 || z == 0 || x == width - 1 || z == depth - 1;
+                    BlockPos pos = origin.offset(x, y, z);
+                    if (theme == Theme.WATCHTOWER && y > 0 && y % 4 == 0) {
+                        if (edge) level.setBlock(pos, roof, 2);
+                    } else if (y == height - 1) {
+                        if (edge || theme == Theme.OBSERVATORY) level.setBlock(pos, roof, 2);
+                    } else if (edge && (theme != Theme.ROADSIDE_RUIN || random.nextFloat() > 0.28F)) {
+                        if (y == 0 || random.nextFloat() > 0.12F) level.setBlock(pos, wall, 2);
+                    }
+                }
+            }
+        }
+        // Doorway, windows and a simple interior divider.
+        int doorX = width / 2;
+        level.setBlock(origin.offset(doorX, 1, 0), Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(origin.offset(doorX, 2, 0), Blocks.AIR.defaultBlockState(), 2);
+        if (height > 4) {
+            for (int y = 2; y < height - 1; y += 3) {
+                level.setBlock(origin.offset(0, y, depth / 2), Blocks.GLASS_PANE.defaultBlockState(), 2);
+                level.setBlock(origin.offset(width - 1, y, depth / 2), Blocks.GLASS_PANE.defaultBlockState(), 2);
+            }
+        }
+        if (theme == Theme.WATCHTOWER) {
+            for (int y = 1; y < height - 1; y++) {
+                level.setBlock(origin.offset(1, y, 1), Blocks.LADDER.defaultBlockState(), 2);
+            }
+        } else if (width > 9 && random.nextBoolean()) {
+            int divider = 2 + random.nextInt(width - 4);
+            for (int z = 1; z < depth - 1; z++) {
+                if (z != depth / 2) level.setBlock(origin.offset(divider, 1, z), wall, 2);
+            }
+        }
+    }
+
+    private void buildCamp(WorldGenLevel level, BlockPos origin, int width, int depth,
+                           BlockState log, BlockState roof, RandomSource random) {
+        int cx = width / 2;
+        int cz = depth / 2;
+        for (int x : new int[]{1, width - 2}) {
+            for (int z : new int[]{1, depth - 2}) {
+                level.setBlock(origin.offset(x, 1, z), log, 2);
+            }
+        }
+        for (int x = 2; x < width - 2; x++) {
+            level.setBlock(origin.offset(x, 2, cz), roof, 2);
+        }
+        for (int z = 2; z < depth - 2; z++) {
+            level.setBlock(origin.offset(cx, 2, z), roof, 2);
+        }
+        level.setBlock(origin.offset(cx, 1, cz), Blocks.CAMPFIRE.defaultBlockState(), 2);
+        level.setBlock(origin.offset(1, 1, depth / 2), Blocks.BARREL.defaultBlockState(), 2);
+        for (int i = 0; i < 4; i++) {
+            int x = 1 + random.nextInt(width - 2);
+            int z = 1 + random.nextInt(depth - 2);
+            if (Math.abs(x - cx) + Math.abs(z - cz) > 2) {
+                level.setBlock(origin.offset(x, 1, z), Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private void buildQuarry(WorldGenLevel level, BlockPos origin, int width, int depth,
+                             BlockState stone, RandomSource random) {
+        for (int x = 0; x < width; x++) {
+            for (int z = 0; z < depth; z++) {
+                if (x == 0 || z == 0 || x == width - 1 || z == depth - 1) {
+                    if (random.nextFloat() > 0.22F) level.setBlock(origin.offset(x, 1, z), Blocks.OAK_FENCE.defaultBlockState(), 2);
+                }
+            }
+        }
+        for (int y = 1; y <= 3; y++) {
+            for (int x = 2; x < width - 2; x++) {
+                level.setBlock(origin.offset(x, -y, 2), stone, 2);
+                level.setBlock(origin.offset(x, -y, depth - 3), stone, 2);
+            }
+        }
+        level.setBlock(origin.offset(width / 2, 1, depth / 2), Blocks.ANVIL.defaultBlockState(), 2);
+        level.setBlock(origin.offset(2, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+    }
+
+    private void buildRuin(WorldGenLevel level, BlockPos origin, int width, int depth,
+                           BlockState wall, BlockState roof, RandomSource random) {
+        for (int side = 0; side < 4; side++) {
+            int length = side % 2 == 0 ? width : depth;
+            for (int i = 0; i < length; i++) {
+                if (random.nextFloat() < 0.62F) {
+                    int x = side == 0 ? i : side == 1 ? width - 1 : side == 2 ? i : 0;
+                    int z = side == 0 ? 0 : side == 1 ? i : side == 2 ? depth - 1 : i;
+                    int h = 1 + random.nextInt(4);
+                    for (int y = 0; y < h; y++) level.setBlock(origin.offset(x, y, z), wall, 2);
+                }
+            }
+        }
+        level.setBlock(origin.offset(width / 2, 1, depth / 2), roof, 2);
     }
 }
