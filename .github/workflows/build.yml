@@ -50,7 +50,7 @@ jobs:
                   sleep 1
                 done
                 for entity in hunter woodland_avenger manor_guard tower_lord sky_sentinel dark_priest; do
-                  echo "execute if entity @e[type=wanderingstructures:$entity,distance=..100] run say GUARDIAN_CHECK_$entity"
+                  echo "execute as @e[type=wanderingstructures:$entity] run say GUARDIAN_CHECK_$entity"
                   sleep 1
                 done
                 echo "forceload remove all"
