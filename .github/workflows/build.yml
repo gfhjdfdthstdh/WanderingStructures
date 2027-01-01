@@ -81,8 +81,15 @@ jobs:
                   "dev/wanderingstructures/entity/GuardianMob.class",
                   "dev/wanderingstructures/world/ProceduralSiteFeature.class",
                   "dev/wanderingstructures/client/GuardianRenderers.class",
+                  "dev/wanderingstructures/client/GuardianModel.class",
                   "assets/wanderingstructures/lang/en_us.json",
                   "assets/wanderingstructures/lang/ru_ru.json",
+                  "assets/wanderingstructures/textures/entity/hunter.png",
+                  "assets/wanderingstructures/textures/entity/woodland_avenger.png",
+                  "assets/wanderingstructures/textures/entity/manor_guard.png",
+                  "assets/wanderingstructures/textures/entity/tower_lord.png",
+                  "assets/wanderingstructures/textures/entity/sky_sentinel.png",
+                  "assets/wanderingstructures/textures/entity/dark_priest.png",
               ]
               missing = [name for name in required if name not in names]
               assert not missing, f"Missing required JAR entries: {missing}"

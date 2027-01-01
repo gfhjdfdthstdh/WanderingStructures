@@ -1,6 +1,6 @@
 # WanderingStructures
 
-Forge mod for Minecraft 26.3. Adds procedurally assembled points of interest, configurable world-generation data, loot tables and six hostile guardian archetypes.
+Forge mod for Minecraft 26.3. Adds procedurally assembled points of interest, configurable world-generation data, loot tables and six hostile guardian archetypes with custom rounded 3D models and individual textures. Guardians are placed as site defenders rather than naturally spawning throughout the Overworld.
 
 ## Build
 - Java 25
@@ -10,7 +10,7 @@ Forge mod for Minecraft 26.3. Adds procedurally assembled points of interest, co
 Run `gradle build`. The distributable JAR is created in `build/libs/`.
 
 ## World generation
-Eight distinct procedural locations can generate in the Overworld: watchtower, manor, shrine, hunter camp, observatory, crypt, quarry and roadside ruin. Each has a separate 26.3 worldgen-feature entry, placed-feature entry and rarity setting. The layouts use different footprints, materials and interior details. They are implemented as custom world-generation features rather than vanilla `Structure`/`StructurePiece` or jigsaw structures.
+Eight distinct procedural locations can generate in the Overworld: watchtower, manor, shrine, hunter camp, observatory, crypt, quarry and roadside ruin. Each has a separate 26.3 worldgen-feature entry, placed-feature entry and rarity setting. Site frequency has been reduced, and themed guardians now defend selected locations. The layouts use different footprints, materials and interior details. They are implemented as custom world-generation features rather than vanilla `Structure`/`StructurePiece` or jigsaw structures.
 
 ## Install
 Copy the built `WanderingStructures-*.jar` from `build/libs` into the Minecraft instance's `mods` folder. Use Forge 66.1.8 for Minecraft 26.3.

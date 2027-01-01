@@ -1,6 +1,10 @@
 package dev.wanderingstructures.world;
 
 import com.mojang.serialization.Codec;
+import dev.wanderingstructures.entity.GuardianMob;
+import dev.wanderingstructures.entity.ModEntities;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,6 +82,8 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
 
         if (theme == Theme.CRYPT) {
             buildCrypt(level, origin, width, depth, random);
+            spawnGuardian(level, ModEntities.PRIEST.get(), origin.offset(width / 2, -23, depth / 2), random);
+            if (random.nextFloat() < 0.65F) spawnGuardian(level, ModEntities.WOODLAND.get(), origin.offset(width / 2 + 2, -23, depth / 2 + 1), random);
             return true;
         }
 
@@ -109,7 +115,36 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
         if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
             chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("wanderingstructures", "chests/site_cache")), random.nextLong());
         }
+        spawnSiteGuardians(level, origin, width, depth, height, random);
         return true;
+    }
+
+    private void spawnSiteGuardians(WorldGenLevel level, BlockPos origin, int width, int depth, int height, RandomSource random) {
+        switch (theme) {
+            case HUNTER_CAMP -> {
+                spawnGuardian(level, ModEntities.HUNTER.get(), origin.offset(2, 0, 2), random);
+                spawnGuardian(level, ModEntities.WOODLAND.get(), origin.offset(width - 3, 0, depth - 3), random);
+            }
+            case MANOR -> {
+                spawnGuardian(level, ModEntities.MANOR.get(), origin.offset(width / 2, 0, depth / 2), random);
+                if (random.nextBoolean()) spawnGuardian(level, ModEntities.HUNTER.get(), origin.offset(2, 0, depth - 3), random);
+            }
+            case WATCHTOWER -> spawnGuardian(level, ModEntities.TOWER.get(), origin.offset(width / 2, Math.max(1, height - 2), depth / 2), random);
+            case SHRINE -> spawnGuardian(level, ModEntities.PRIEST.get(), origin.offset(width / 2, 0, depth / 2), random);
+            case OBSERVATORY -> spawnGuardian(level, ModEntities.SKY.get(), origin.offset(width / 2, 0, depth / 2), random);
+            case QUARRY -> spawnGuardian(level, ModEntities.HUNTER.get(), origin.offset(width - 3, 0, depth - 3), random);
+            case ROADSIDE_RUIN -> { if (random.nextBoolean()) spawnGuardian(level, ModEntities.HUNTER.get(), origin.offset(width / 2, 0, depth / 2), random); }
+            default -> { }
+        }
+    }
+
+    private void spawnGuardian(WorldGenLevel level, EntityType<GuardianMob> type, BlockPos pos, RandomSource random) {
+        GuardianMob guardian = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+        if (guardian == null) return;
+        guardian.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        guardian.setYRot(random.nextFloat() * 360.0F);
+        guardian.setYHeadRot(guardian.getYRot());
+        level.addFreshEntity(guardian);
     }
 
     private void buildBuilding(WorldGenLevel level, BlockPos origin, int width, int depth, int height,

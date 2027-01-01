@@ -2,13 +2,10 @@ package dev.wanderingstructures.client;
 
 import dev.wanderingstructures.WanderingStructures;
 import dev.wanderingstructures.entity.GuardianMob;
-import dev.wanderingstructures.entity.GuardianRole;
 import dev.wanderingstructures.entity.ModEntities;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -17,6 +14,14 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = WanderingStructures.MOD_ID, value = Dist.CLIENT)
 public final class GuardianRenderers {
+    private static final ModelLayerLocation GUARDIAN_LAYER =
+            new ModelLayerLocation(Identifier.fromNamespaceAndPath(WanderingStructures.MOD_ID, "guardian"), "main");
+
+    @SubscribeEvent
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(GUARDIAN_LAYER, GuardianModel::createBodyLayer);
+    }
+
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.HUNTER.get(), GuardianRenderers::create);
@@ -27,37 +32,25 @@ public final class GuardianRenderers {
         event.registerEntityRenderer(ModEntities.PRIEST.get(), GuardianRenderers::create);
     }
 
-    private static HumanoidMobRenderer<GuardianMob, GuardianRenderState, HumanoidModel<GuardianRenderState>> create(EntityRendererProvider.Context context) {
-        return new HumanoidMobRenderer<>(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F) {
-            @Override
-            public GuardianRenderState createRenderState() {
-                return new GuardianRenderState();
-            }
-
-            @Override
-            public void extractRenderState(GuardianMob entity, GuardianRenderState state, float partialTicks) {
+    private static HumanoidMobRenderer<GuardianMob, GuardianModel.RenderState, GuardianModel> create(EntityRendererProvider.Context context) {
+        return new HumanoidMobRenderer<>(context, new GuardianModel(context.bakeLayer(GUARDIAN_LAYER)), 0.48F) {
+            @Override public GuardianModel.RenderState createRenderState() { return new GuardianModel.RenderState(); }
+            @Override public void extractRenderState(GuardianMob entity, GuardianModel.RenderState state, float partialTicks) {
                 super.extractRenderState(entity, state, partialTicks);
                 state.role = entity.getRole();
             }
-
-            @Override
-            public Identifier getTextureLocation(GuardianRenderState state) {
+            @Override public Identifier getTextureLocation(GuardianModel.RenderState state) {
                 String texture = switch (state.role) {
-                    case HUNTER -> "textures/entity/illager/pillager.png";
-                    case WOODLAND -> "textures/entity/zombie_villager/zombie_villager.png";
-                    case MANOR -> "textures/entity/illager/vindicator.png";
-                    case TOWER -> "textures/entity/illager/evoker.png";
-                    case SKY -> "textures/entity/skeleton/stray.png";
-                    case PRIEST -> "textures/entity/witch.png";
+                    case HUNTER -> "hunter";
+                    case WOODLAND -> "woodland_avenger";
+                    case MANOR -> "manor_guard";
+                    case TOWER -> "tower_lord";
+                    case SKY -> "sky_sentinel";
+                    case PRIEST -> "dark_priest";
                 };
-                return Identifier.withDefaultNamespace(texture);
+                return Identifier.fromNamespaceAndPath(WanderingStructures.MOD_ID, "textures/entity/" + texture + ".png");
             }
         };
     }
-
-    private static final class GuardianRenderState extends HumanoidRenderState {
-        private GuardianRole role = GuardianRole.HUNTER;
-    }
-
     private GuardianRenderers() {}
 }
