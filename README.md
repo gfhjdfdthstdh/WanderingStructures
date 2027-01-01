@@ -17,3 +17,6 @@ Copy the built `WanderingStructures-*.jar` from `build/libs` into the Minecraft 
 
 ## Configure
 World-generation feature placement and loot are data-driven under `src/main/resources/data/wanderingstructures`. Existing worlds only generate new content in newly generated chunks.
+
+## Passive animal retaliation
+When a player hits a cow, sheep, pig, chicken or horse, that individual animal targets and chases the attacker, dealing damage at close range. Other nearby animals remain passive.
