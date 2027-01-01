@@ -51,8 +51,8 @@ public final class AngryOakTrigger {
         GuardianMob oak = ModEntities.WOODLAND.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (oak == null) return;
 
-        oak.moveTo(nearestLog.getX() + 0.5D, nearestLog.getY() + 1.0D, nearestLog.getZ() + 0.5D,
-                level.random.nextFloat() * 360.0F, 0.0F);
+        oak.setPos(nearestLog.getX() + 0.5D, nearestLog.getY() + 1.0D, nearestLog.getZ() + 0.5D);
+        oak.setYRot(level.getRandom().nextFloat() * 360.0F);
         oak.awakenAsTreeBoss(player);
         level.addFreshEntity(oak);
     }
