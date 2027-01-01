@@ -54,10 +54,10 @@ public class GuardianMob extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || !isAlive()) return;
+        if (level().isClientSide() || !isAlive()) return;
 
         if (!distanceScaled && tickCount > 1) {
-            double distance = Math.sqrt(blockPosition().distToCenterSqr(level().getRespawnData().pos().getCenter()));
+            double distance = Math.sqrt(blockPosition().distToCenterSqr(Vec3.atCenterOf(level().getRespawnData().pos())));
             double multiplier = 1.0D + Math.min(1.5D, distance / 6000.0D);
             scaleAttribute(Attributes.MAX_HEALTH, role.health * multiplier);
             scaleAttribute(Attributes.ATTACK_DAMAGE, role.damage * multiplier);
@@ -92,7 +92,7 @@ public class GuardianMob extends Monster {
             for (int i = 0; i < 2; i++) {
                 GuardianMob reinforcement = ModEntities.WOODLAND.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
                 if (reinforcement != null) {
-                    reinforcement.moveTo(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2, random.nextFloat() * 360, 0);
+                    reinforcement.setPos(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2);
                     level().addFreshEntity(reinforcement);
                 }
             }
