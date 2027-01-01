@@ -46,7 +46,7 @@ public class GuardianMob extends Monster {
         setTarget(target);
         setPersistenceRequired();
         scaleAttribute(Attributes.MAX_HEALTH, 260.0D);
-        scaleAttribute(Attributes.ATTACK_DAMAGE, 18.0D);
+        scaleAttribute(Attributes.ATTACK_DAMAGE, 7.0D);
         scaleAttribute(Attributes.ARMOR, 12.0D);
         scaleAttribute(Attributes.MOVEMENT_SPEED, 0.31D);
         scaleAttribute(Attributes.SCALE, 2.15D);
