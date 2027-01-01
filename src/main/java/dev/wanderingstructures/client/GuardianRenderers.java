@@ -3,6 +3,7 @@ package dev.wanderingstructures.client;
 import dev.wanderingstructures.WanderingStructures;
 import dev.wanderingstructures.entity.GuardianMob;
 import dev.wanderingstructures.entity.ModEntities;
+import dev.wanderingstructures.entity.GuardianRole;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -29,7 +30,15 @@ public final class GuardianRenderers {
         return new MobRenderer<>(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F) {
             @Override
             public ResourceLocation getTextureLocation(GuardianMob entity) {
-                return ResourceLocation.withDefaultNamespace("textures/entity/zombie/zombie.png");
+                String texture = switch (entity.getRole()) {
+                    case HUNTER -> "textures/entity/illager/pillager.png";
+                    case WOODLAND -> "textures/entity/zombie_villager/zombie_villager.png";
+                    case MANOR -> "textures/entity/illager/vindicator.png";
+                    case TOWER -> "textures/entity/illager/evoker.png";
+                    case SKY -> "textures/entity/skeleton/stray.png";
+                    case PRIEST -> "textures/entity/witch.png";
+                };
+                return ResourceLocation.withDefaultNamespace(texture);
             }
         };
     }
