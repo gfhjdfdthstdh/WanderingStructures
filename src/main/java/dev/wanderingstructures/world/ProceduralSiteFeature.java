@@ -98,9 +98,9 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
             default -> buildBuilding(level, origin, width, depth, height, wall, roof, random);
         }
 
-        BlockPos chestPos = origin.offset(width / 2, 1, Math.max(2, depth - 2));
+        BlockPos chestPos = origin.offset(width / 2, 0, Math.max(2, depth - 2));
         if (theme == Theme.WATCHTOWER) chestPos = origin.offset(width / 2, ((height - 2) / 4) * 4 + 1, depth / 2);
-        if (theme == Theme.QUARRY) chestPos = origin.offset(width / 2, 1, depth / 2);
+        if (theme == Theme.QUARRY) chestPos = origin.offset(width / 2, 0, depth / 2);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
         if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
             chest.setLootTable(ResourceLocation.fromNamespaceAndPath("wanderingstructures", "chests/site_cache"), random.nextLong());
@@ -153,22 +153,22 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
         int cz = depth / 2;
         for (int x : new int[]{1, width - 2}) {
             for (int z : new int[]{1, depth - 2}) {
-                level.setBlock(origin.offset(x, 1, z), log, 2);
+                level.setBlock(origin.offset(x, 0, z), log, 2);
             }
         }
         for (int x = 2; x < width - 2; x++) {
-            level.setBlock(origin.offset(x, 2, cz), roof, 2);
+            level.setBlock(origin.offset(x, 1, cz), roof, 2);
         }
         for (int z = 2; z < depth - 2; z++) {
-            level.setBlock(origin.offset(cx, 2, z), roof, 2);
+            level.setBlock(origin.offset(cx, 1, z), roof, 2);
         }
-        level.setBlock(origin.offset(cx, 1, cz), Blocks.CAMPFIRE.defaultBlockState(), 2);
-        level.setBlock(origin.offset(1, 1, depth / 2), Blocks.BARREL.defaultBlockState(), 2);
+        level.setBlock(origin.offset(cx, 0, cz), Blocks.CAMPFIRE.defaultBlockState(), 2);
+        level.setBlock(origin.offset(1, 0, depth / 2), Blocks.BARREL.defaultBlockState(), 2);
         for (int i = 0; i < 4; i++) {
             int x = 1 + random.nextInt(width - 2);
             int z = 1 + random.nextInt(depth - 2);
             if (Math.abs(x - cx) + Math.abs(z - cz) > 2) {
-                level.setBlock(origin.offset(x, 1, z), Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
+                level.setBlock(origin.offset(x, 0, z), Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
             }
         }
     }
@@ -178,7 +178,7 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < depth; z++) {
                 if (x == 0 || z == 0 || x == width - 1 || z == depth - 1) {
-                    if (random.nextFloat() > 0.22F) level.setBlock(origin.offset(x, 1, z), Blocks.OAK_FENCE.defaultBlockState(), 2);
+                    if (random.nextFloat() > 0.22F) level.setBlock(origin.offset(x, 0, z), Blocks.OAK_FENCE.defaultBlockState(), 2);
                 }
             }
         }
@@ -188,8 +188,8 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
                 level.setBlock(origin.offset(x, -y, depth - 3), stone, 2);
             }
         }
-        level.setBlock(origin.offset(width / 2, 1, depth / 2), Blocks.ANVIL.defaultBlockState(), 2);
-        level.setBlock(origin.offset(2, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+        level.setBlock(origin.offset(width / 2, 0, depth / 2), Blocks.ANVIL.defaultBlockState(), 2);
+        level.setBlock(origin.offset(2, 0, 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
     }
 
     private void buildRuin(WorldGenLevel level, BlockPos origin, int width, int depth,
