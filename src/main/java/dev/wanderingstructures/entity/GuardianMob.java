@@ -28,6 +28,10 @@ public class GuardianMob extends Monster {
     public GuardianRole getRole() {
         return role;
     }
+
+    public boolean isTreeBoss() {
+        return treeBoss;
+    }
     private int specialCooldown;
     private boolean distanceScaled;
     private boolean treeBoss;
