@@ -23,11 +23,6 @@ minecraft {
         register('server') {
             workingDir = file('run/server')
             args '--nogui'
-            mods {
-                wanderingstructures {
-                    source sourceSets.main
-                }
-            }
         }
     }
 }
@@ -61,19 +56,6 @@ processResources {
                  minecraft_version: minecraft_version, forge_version: forge_version]
     inputs.properties props
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand props }
-}
-
-// ForgeGradle 7's legacy mod scanner expects classes and mods.toml in one dev directory.
-tasks.configureEach {
-    if (name == 'runServer') {
-        dependsOn tasks.named('classes')
-        doFirst {
-            copy {
-                from sourceSets.main.output.classesDirs
-                into sourceSets.main.output.resourcesDir
-            }
-        }
-    }
 }
 
 tasks.withType(JavaExec).configureEach {
