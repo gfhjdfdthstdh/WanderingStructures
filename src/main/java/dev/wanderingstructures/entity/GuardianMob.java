@@ -121,10 +121,4 @@ public class GuardianMob extends Monster {
         }
         return hurt;
     }
-
-
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return true;
-    }
 }
