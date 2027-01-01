@@ -62,7 +62,7 @@ jobs:
             exit "$status"
           fi
           grep -q "Done (" server.log
-          grep -qi "Placed feature" server.log
+          grep -q 'Placed .*wanderingstructures:crypt' server.log
       - name: Verify packaged mod
         run: |
           python - <<'PY'
