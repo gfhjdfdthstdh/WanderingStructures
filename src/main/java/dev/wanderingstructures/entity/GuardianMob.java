@@ -17,6 +17,10 @@ import dev.wanderingstructures.WanderingStructures;
 
 public class GuardianMob extends Monster {
     private final GuardianRole role;
+
+    public GuardianRole getRole() {
+        return role;
+    }
     private int specialCooldown;
     private boolean distanceScaled;
 
