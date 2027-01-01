@@ -45,8 +45,10 @@ jobs:
               if grep -q "Done (" server.log 2>/dev/null; then
                 echo "forceload add 0 0"
                 sleep 5
-                echo "place feature wanderingstructures:crypt 0 100 0"
-                sleep 5
+                for feature in crypt hunter_camp manor observatory quarry roadside_ruin shrine watchtower; do
+                  echo "place feature wanderingstructures:$feature 0 100 0"
+                  sleep 1
+                done
                 echo "forceload remove all"
                 echo "stop"
                 exit 0
@@ -62,7 +64,9 @@ jobs:
             exit "$status"
           fi
           grep -q "Done (" server.log
-          grep -q 'Placed .*wanderingstructures:crypt' server.log
+          for feature in crypt hunter_camp manor observatory quarry roadside_ruin shrine watchtower; do
+            grep -q "Placed .*wanderingstructures:$feature" server.log
+          done
       - name: Verify packaged mod
         run: |
           python - <<'PY'
