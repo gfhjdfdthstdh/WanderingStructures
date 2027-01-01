@@ -4,7 +4,7 @@ import dev.wanderingstructures.WanderingStructures;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -15,7 +15,7 @@ public final class ModFeatures {
     public static final RegistryObject<MapCodec<ProceduralSiteFeature>> PROCEDURAL_SITE =
             FEATURE_TYPES.register("procedural_site", () -> ProceduralSiteFeature.CODEC);
 
-    public static void register(IEventBus bus) {
+    public static void register(BusGroup bus) {
         FEATURE_TYPES.register(bus);
     }
 
