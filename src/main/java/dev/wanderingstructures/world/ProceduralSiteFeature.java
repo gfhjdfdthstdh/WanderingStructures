@@ -32,13 +32,13 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
 
         int width = switch (theme) {
-            case MANOR -> 13 + random.nextInt(3);
+            case MANOR, CRYPT -> 13 + random.nextInt(3);
             case QUARRY -> 13 + random.nextInt(4);
             case HUNTER_CAMP -> 9 + random.nextInt(4);
             default -> 7 + random.nextInt(4);
         };
         int depth = switch (theme) {
-            case MANOR -> 11 + random.nextInt(3);
+            case MANOR, CRYPT -> 11 + random.nextInt(3);
             case OBSERVATORY -> 11 + random.nextInt(3);
             case HUNTER_CAMP -> 8 + random.nextInt(3);
             default -> 7 + random.nextInt(4);
@@ -75,6 +75,11 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
             case QUARRY -> Blocks.OAK_FENCE.defaultBlockState();
             case ROADSIDE_RUIN -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
         };
+
+        if (theme == Theme.CRYPT) {
+            buildCrypt(level, origin, width, depth, random);
+            return true;
+        }
 
         // Reject waterlogged or lava-covered sites before modifying terrain.
         for (int x = 0; x < width; x++) {
@@ -144,6 +149,85 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
                 if (z != depth / 2) level.setBlock(origin.offset(divider, 1, z), wall, 2);
             }
         }
+    }
+
+    private void buildCrypt(WorldGenLevel level, BlockPos surface, int width, int depth, RandomSource random) {
+        int cx = width / 2;
+        int cz = depth / 2;
+        int roomY = -19;
+        int roomFloor = roomY - 5;
+
+        // Small, visible entrance ruin at the surface.
+        for (int x = cx - 2; x <= cx + 2; x++) {
+            for (int z = cz - 2; z <= cz + 2; z++) {
+                level.setBlock(surface.offset(x, -1, z), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+                boolean edge = Math.abs(x - cx) == 2 || Math.abs(z - cz) == 2;
+                if (edge && !(x == cx && z == cz)) {
+                    level.setBlock(surface.offset(x, 0, z), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState(), 2);
+                    if (random.nextBoolean()) {
+                        level.setBlock(surface.offset(x, 1, z), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+        level.setBlock(surface.offset(cx, 0, cz), Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(surface.offset(cx, 1, cz), Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(surface.offset(cx, 0, cz + 1), Blocks.AIR.defaultBlockState(), 2);
+
+        // A narrow ladder shaft connects the entrance to the buried chamber.
+        for (int y = -1; y >= roomY; y--) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    level.setBlock(surface.offset(cx + dx, y, cz + dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+            level.setBlock(surface.offset(cx + 1, y, cz), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+            level.setBlock(surface.offset(cx, y, cz + 1), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+            level.setBlock(surface.offset(cx - 1, y, cz), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+            level.setBlock(surface.offset(cx + 1, y, cz), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST), 2);
+        }
+
+        // Fully enclosed underground hall with a clear walkable interior.
+        for (int y = roomFloor; y <= roomY; y++) {
+            for (int x = 2; x < width - 2; x++) {
+                for (int z = 2; z < depth - 2; z++) {
+                    boolean edge = x == 2 || z == 2 || x == width - 3 || z == depth - 3;
+                    BlockPos pos = surface.offset(x, y, z);
+                    if (y == roomFloor) {
+                        level.setBlock(pos, random.nextFloat() < 0.12F
+                                ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState()
+                                : Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+                    } else if (y == roomY || edge) {
+                        level.setBlock(pos, y == roomY
+                                ? Blocks.DEEPSLATE_TILES.defaultBlockState()
+                                : Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+                    } else {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+
+        // Pillars, a central sarcophagus and dim lighting make the room readable.
+        for (int x : new int[]{3, width - 4}) {
+            for (int z : new int[]{3, depth - 4}) {
+                for (int y = roomFloor + 1; y < roomY; y++) {
+                    level.setBlock(surface.offset(x, y, z), Blocks.CHISELED_DEEPSLATE.defaultBlockState(), 2);
+                }
+                level.setBlock(surface.offset(x, roomFloor + 1, z), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+            }
+        }
+        level.setBlock(surface.offset(cx, roomFloor + 1, cz), Blocks.CHEST.defaultBlockState(), 2);
+        BlockPos chestPos = surface.offset(cx, roomFloor + 1, cz);
+        if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
+            chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                    Identifier.fromNamespaceAndPath("wanderingstructures", "chests/site_cache")), random.nextLong());
+        }
+        level.setBlock(surface.offset(cx, roomFloor + 1, cz - 2), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
+        level.setBlock(surface.offset(cx, roomFloor + 1, cz + 2), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
+        level.setBlock(surface.offset(cx, roomFloor + 1, cz - 1), Blocks.COBWEB.defaultBlockState(), 2);
+        level.setBlock(surface.offset(cx, roomFloor + 1, cz + 1), Blocks.COBWEB.defaultBlockState(), 2);
+        level.setBlock(surface.offset(cx, roomFloor + 1, cz), Blocks.CHEST.defaultBlockState(), 2);
     }
 
     private void buildCamp(WorldGenLevel level, BlockPos origin, int width, int depth,
