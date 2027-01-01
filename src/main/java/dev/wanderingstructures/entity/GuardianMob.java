@@ -3,6 +3,7 @@ package dev.wanderingstructures.entity;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -102,7 +103,7 @@ public class GuardianMob extends Monster {
             if (ratio < 0.66 && tickCount % 100 == 0) setDeltaMovement(getDeltaMovement().add(0, 0.45, 0));
             if (ratio < 0.33 && tickCount % 70 == 0) {
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
-                target.hurt(damageSources().mobAttack(this), 3.0F);
+                target.hurtOrSimulate(damageSources().mobAttack(this), 3.0F);
             }
         }
     }
@@ -113,9 +114,9 @@ public class GuardianMob extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean hurt = super.hurt(source, amount);
-        if (hurt && role == GuardianRole.PRIEST && !level().isClientSide && random.nextFloat() < 0.18F) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && role == GuardianRole.PRIEST && random.nextFloat() < 0.18F) {
             teleportTo(getX() + random.nextInt(9) - 4, getY(), getZ() + random.nextInt(9) - 4);
         }
         return hurt;
