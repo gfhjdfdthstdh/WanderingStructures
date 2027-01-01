@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -36,10 +36,10 @@ public final class ModEntities {
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(WanderingStructures.MOD_ID, name))));
     }
 
-    public static void register(IEventBus bus) {
+    public static void register(BusGroup bus) {
         TYPES.register(bus);
-        bus.addListener(ModEntities::registerAttributes);
-        bus.addListener(ModEntities::registerSpawnPlacements);
+        EntityAttributeCreationEvent.BUS.addListener(ModEntities::registerAttributes);
+        SpawnPlacementRegisterEvent.BUS.addListener(ModEntities::registerSpawnPlacements);
     }
 
     private static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
