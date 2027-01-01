@@ -2,7 +2,7 @@ package dev.wanderingstructures;
 
 import dev.wanderingstructures.entity.ModEntities;
 import dev.wanderingstructures.world.ModFeatures;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -10,8 +10,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public final class WanderingStructures {
     public static final String MOD_ID = "wanderingstructures";
 
-    public WanderingStructures() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public WanderingStructures(FMLJavaModLoadingContext context) {
+        BusGroup modBus = context.getModBusGroup();
         ModEntities.register(modBus);
         ModFeatures.register(modBus);
     }
