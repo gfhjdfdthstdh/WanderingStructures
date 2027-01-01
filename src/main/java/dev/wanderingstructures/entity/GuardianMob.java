@@ -1,6 +1,11 @@
 package dev.wanderingstructures.entity;
 
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +30,25 @@ public class GuardianMob extends Monster {
     }
     private int specialCooldown;
     private boolean distanceScaled;
+    private boolean treeBoss;
+    private final ServerBossEvent treeBossBar = new ServerBossEvent(
+            Component.literal("Разъяренный дуб"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+
+    public void awakenAsTreeBoss(Player target) {
+        treeBoss = true;
+        distanceScaled = true;
+        setCustomName(Component.literal("Разъяренный дуб"));
+        setCustomNameVisible(true);
+        setTarget(target);
+        setPersistenceRequired();
+        scaleAttribute(Attributes.MAX_HEALTH, 260.0D);
+        scaleAttribute(Attributes.ATTACK_DAMAGE, 18.0D);
+        scaleAttribute(Attributes.ARMOR, 12.0D);
+        scaleAttribute(Attributes.MOVEMENT_SPEED, 0.31D);
+        scaleAttribute(Attributes.SCALE, 2.15D);
+        setHealth(getMaxHealth());
+        treeBossBar.setProgress(1.0F);
+    }
 
     public GuardianMob(EntityType<? extends Monster> type, Level level, GuardianRole role) {
         super(type, level);
@@ -67,6 +91,15 @@ public class GuardianMob extends Monster {
             scaleAttribute(Attributes.SCALE, role.scale * (0.9D + multiplier * 0.1D));
             setHealth(getMaxHealth());
             distanceScaled = true;
+        }
+
+        if (treeBoss) {
+            treeBossBar.setProgress(Math.max(0.0F, getHealth() / getMaxHealth()));
+            AABB range = getBoundingBox().inflate(64.0D);
+            for (ServerPlayer player : ((ServerLevel) level()).players()) {
+                if (range.contains(player.position())) treeBossBar.addPlayer(player);
+                else treeBossBar.removePlayer(player);
+            }
         }
 
         Player target = getTarget() instanceof Player p ? p : null;
@@ -113,6 +146,12 @@ public class GuardianMob extends Monster {
     private void scaleAttribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
         AttributeInstance instance = getAttribute(attribute);
         if (instance != null) instance.setBaseValue(value);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (treeBoss) treeBossBar.removeAllPlayers();
+        super.remove(reason);
     }
 
     @Override
