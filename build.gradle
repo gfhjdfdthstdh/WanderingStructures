@@ -29,6 +29,7 @@ repositories {
     minecraft.mavenizer(it)
     // Resolve ordinary libraries from their canonical repositories before Forge's mirror.
     mavenCentral()
+    maven { url = 'https://mirror.lzu.edu.cn/bmclapi/' }
     maven { url = 'https://mirrors.nju.edu.cn/bmclapi/' }
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
