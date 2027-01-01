@@ -12,8 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.resources.ResourceLocation;
-import dev.wanderingstructures.WanderingStructures;
 
 public class GuardianMob extends Monster {
     private final GuardianRole role;
@@ -122,19 +120,6 @@ public class GuardianMob extends Monster {
         return hurt;
     }
 
-
-    @Override
-    protected ResourceLocation getDefaultLootTable() {
-        String table = switch (role) {
-            case HUNTER -> "hunter";
-            case WOODLAND -> "woodland_avenger";
-            case MANOR -> "manor_guard";
-            case TOWER -> "tower_lord";
-            case SKY -> "sky_sentinel";
-            case PRIEST -> "dark_priest";
-        };
-        return ResourceLocation.fromNamespaceAndPath(WanderingStructures.MOD_ID, "entities/" + table);
-    }
 
     @Override
     protected boolean shouldDespawnInPeaceful() {
