@@ -43,8 +43,11 @@ jobs:
           (
             for attempt in $(seq 1 100); do
               if grep -q "Done (" server.log 2>/dev/null; then
+                echo "forceload add 0 0"
+                sleep 5
                 echo "place feature wanderingstructures:crypt 0 100 0"
                 sleep 5
+                echo "forceload remove all"
                 echo "stop"
                 exit 0
               fi
