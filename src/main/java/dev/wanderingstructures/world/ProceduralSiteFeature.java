@@ -2,6 +2,8 @@ package dev.wanderingstructures.world;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -62,7 +64,11 @@ public class ProceduralSiteFeature extends Feature<NoneFeatureConfiguration> {
         // Doorway and a simple chest reward point.
         level.setBlock(origin.offset(width / 2, 1, 0), Blocks.AIR.defaultBlockState(), 2);
         level.setBlock(origin.offset(width / 2, 2, 0), Blocks.AIR.defaultBlockState(), 2);
-        level.setBlock(origin.offset(width / 2, 1, depth - 2), Blocks.CHEST.defaultBlockState(), 2);
+        BlockPos chestPos = origin.offset(width / 2, 1, depth - 2);
+        level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
+        if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
+            chest.setLootTable(ResourceLocation.fromNamespaceAndPath("wanderingstructures", "chests/site_cache"), random.nextLong());
+        }
         return true;
     }
 }
