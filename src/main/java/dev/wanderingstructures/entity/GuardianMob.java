@@ -57,7 +57,7 @@ public class GuardianMob extends Monster {
         if (level().isClientSide || !isAlive()) return;
 
         if (!distanceScaled && tickCount > 1) {
-            double distance = Math.sqrt(blockPosition().distToCenterSqr(level().getSharedSpawnPos().getCenter()));
+            double distance = Math.sqrt(blockPosition().distToCenterSqr(level().getRespawnData().pos().getCenter()));
             double multiplier = 1.0D + Math.min(1.5D, distance / 6000.0D);
             scaleAttribute(Attributes.MAX_HEALTH, role.health * multiplier);
             scaleAttribute(Attributes.ATTACK_DAMAGE, role.damage * multiplier);
