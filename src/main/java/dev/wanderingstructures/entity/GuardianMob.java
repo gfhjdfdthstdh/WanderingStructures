@@ -21,6 +21,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class GuardianMob extends Monster {
     private final GuardianRole role;
@@ -45,7 +47,7 @@ public class GuardianMob extends Monster {
         setCustomNameVisible(true);
         setTarget(target);
         setPersistenceRequired();
-        scaleAttribute(Attributes.MAX_HEALTH, 140.0D);
+        scaleAttribute(Attributes.MAX_HEALTH, 100.0D);
         scaleAttribute(Attributes.ATTACK_DAMAGE, 7.0D);
         scaleAttribute(Attributes.ARMOR, 12.0D);
         scaleAttribute(Attributes.MOVEMENT_SPEED, 0.31D);
@@ -150,6 +152,14 @@ public class GuardianMob extends Monster {
     private void scaleAttribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
         AttributeInstance instance = getAttribute(attribute);
         if (instance != null) instance.setBaseValue(value);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (treeBoss) {
+            spawnAtLocation(level, new ItemStack(Items.OAK_LOG, 5));
+        }
     }
 
     @Override
