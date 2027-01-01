@@ -23,6 +23,11 @@ minecraft {
         register('server') {
             workingDir = file('run/server')
             args '--nogui'
+            mods {
+                wanderingstructures {
+                    source sourceSets.main
+                }
+            }
         }
     }
 }
