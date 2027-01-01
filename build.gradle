@@ -16,17 +16,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 minecraft {
     mappings channel: 'official', version: minecraft_version
 
-    runs {
-        client {
-            workingDirectory project.file('run')
-            mods { wanderingstructures { source sourceSets.main } }
-        }
-        server {
-            workingDirectory project.file('run')
-            args '--nogui'
-            mods { wanderingstructures { source sourceSets.main } }
-        }
-    }
+
 }
 
 repositories { mavenCentral() }
