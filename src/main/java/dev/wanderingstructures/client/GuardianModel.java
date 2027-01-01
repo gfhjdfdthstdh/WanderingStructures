@@ -25,7 +25,7 @@ public final class GuardianModel extends HumanoidModel<GuardianModel.RenderState
                 PartPose.ZERO);
         head.addOrReplaceChild("hood_rim", CubeListBuilder.create().texOffs(0, 16)
                 .addBox(-4.5F, -8.3F, -4.5F, 9.0F, 2.0F, 9.0F, new CubeDeformation(0.28F)), PartPose.ZERO);
-        root.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(32, 32)
+        head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(32, 32)
                 .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.48F)), PartPose.ZERO);
         root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(20, 0).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.18F))
