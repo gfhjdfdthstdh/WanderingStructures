@@ -71,7 +71,7 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
             case WATCHTOWER, CRYPT -> Blocks.DEEPSLATE_TILES.defaultBlockState();
             case MANOR, HUNTER_CAMP -> Blocks.SPRUCE_PLANKS.defaultBlockState();
             case SHRINE -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
-            case OBSERVATORY -> Blocks.CUT_COPPER.defaultBlockState();
+            case OBSERVATORY -> Blocks.CUT_COPPER.weathering().unaffected().defaultBlockState();
             case QUARRY -> Blocks.OAK_FENCE.defaultBlockState();
             case ROADSIDE_RUIN -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
         };
