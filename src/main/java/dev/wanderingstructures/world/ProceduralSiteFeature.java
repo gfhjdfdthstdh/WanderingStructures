@@ -129,7 +129,7 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
                 spawnGuardian(level, ModEntities.MANOR.get(), origin.offset(width / 2, 0, depth / 2), random);
                 if (random.nextFloat() < 0.70F) spawnGuardian(level, ModEntities.HUNTER.get(), origin.offset(2, 0, depth - 3), random);
             }
-            case WATCHTOWER -> spawnGuardian(level, ModEntities.TOWER.get(), origin.offset(width / 2, Math.max(1, height - 2), depth / 2), random);
+            case WATCHTOWER -> spawnGuardian(level, ModEntities.TOWER.get(), origin.offset(width / 2, Math.max(1, ((height - 2) / 4) * 4 + 1), depth / 2), random);
             case SHRINE -> spawnGuardian(level, ModEntities.PRIEST.get(), origin.offset(width / 2, 0, depth / 2), random);
             case OBSERVATORY -> spawnGuardian(level, ModEntities.SKY.get(), origin.offset(width / 2, 0, depth / 2), random);
             case QUARRY -> spawnGuardian(level, ModEntities.HUNTER.get(), origin.offset(width - 3, 0, depth - 3), random);
