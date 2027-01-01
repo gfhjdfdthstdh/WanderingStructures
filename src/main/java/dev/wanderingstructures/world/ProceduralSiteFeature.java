@@ -181,10 +181,10 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
                     level.setBlock(surface.offset(cx + dx, y, cz + dz), Blocks.AIR.defaultBlockState(), 2);
                 }
             }
-            level.setBlock(surface.offset(cx + 1, y, cz), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+            level.setBlock(surface.offset(cx + 2, y, cz), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+            level.setBlock(surface.offset(cx + 1, y, cz), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST), 2);
             level.setBlock(surface.offset(cx, y, cz + 1), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
             level.setBlock(surface.offset(cx - 1, y, cz), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
-            level.setBlock(surface.offset(cx + 1, y, cz), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.WEST), 2);
         }
 
         // Fully enclosed underground hall with a clear walkable interior.
@@ -197,10 +197,10 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
                         level.setBlock(pos, random.nextFloat() < 0.12F
                                 ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState()
                                 : Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
-                    } else if (y == roomY || edge) {
-                        level.setBlock(pos, y == roomY
-                                ? Blocks.DEEPSLATE_TILES.defaultBlockState()
-                                : Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
+                    } else if (y == roomY && !(Math.abs(x - cx) <= 1 && Math.abs(z - cz) <= 1)) {
+                        level.setBlock(pos, Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
+                    } else if (edge) {
+                        level.setBlock(pos, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 2);
                     } else {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }
@@ -227,7 +227,6 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
         level.setBlock(surface.offset(cx, roomFloor + 1, cz + 2), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
         level.setBlock(surface.offset(cx, roomFloor + 1, cz - 1), Blocks.COBWEB.defaultBlockState(), 2);
         level.setBlock(surface.offset(cx, roomFloor + 1, cz + 1), Blocks.COBWEB.defaultBlockState(), 2);
-        level.setBlock(surface.offset(cx, roomFloor + 1, cz), Blocks.CHEST.defaultBlockState(), 2);
     }
 
     private void buildCamp(WorldGenLevel level, BlockPos origin, int width, int depth,
