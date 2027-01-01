@@ -4,13 +4,13 @@ Forge mod for Minecraft 26.3. Adds procedurally assembled points of interest, co
 
 ## Build
 - Java 25
-- Gradle 9.1+
+- Gradle 9.3+
 - Minecraft 26.3 / Forge 66.1.14
 
 Run `gradle build`. The distributable JAR is created in `build/libs/`.
 
-## Current implementation scope
-This repository starts with the mod bootstrap, six registered guardian archetypes, distance-based scaling, a procedural world-generation feature, datapack configuration and loot tables. The current generator is a procedural feature, not yet a full vanilla `StructurePiece` graph; multi-piece jigsaw structures, bespoke animated models and custom sound assets remain follow-up work. The project does not claim those unfinished systems are already implemented.
+## World generation
+Eight distinct procedural locations can generate in the Overworld: watchtower, manor, shrine, hunter camp, observatory, crypt, quarry and roadside ruin. Each has separate configured/placed-feature data and a rarity setting. The layouts use different footprints, materials and interior details. They are currently implemented as configured world-generation features, not vanilla `StructurePiece`/jigsaw structures.
 
 ## Install
 Copy the built `WanderingStructures-*.jar` from `build/libs` into the Minecraft instance's `mods` folder. Use Forge 66.1.14 for Minecraft 26.3.
