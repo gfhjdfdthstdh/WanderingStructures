@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.ChunkGenerator;
@@ -100,7 +100,7 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
         if (theme == Theme.QUARRY) chestPos = origin.offset(width - 3, 0, depth - 3);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
         if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
-            chest.setLootTable(ResourceLocation.fromNamespaceAndPath("wanderingstructures", "chests/site_cache"), random.nextLong());
+            chest.setLootTable(Identifier.fromNamespaceAndPath("wanderingstructures", "chests/site_cache"), random.nextLong());
         }
         return true;
     }
