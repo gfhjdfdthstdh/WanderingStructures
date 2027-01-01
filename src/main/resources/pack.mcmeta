@@ -1,6 +1,7 @@
 {
   "pack": {
     "description": "WanderingStructures data",
-    "pack_format": 100
+    "min_format": [121, 0],
+    "max_format": 121
   }
 }
