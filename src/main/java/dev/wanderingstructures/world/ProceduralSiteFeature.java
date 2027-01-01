@@ -2,10 +2,12 @@ package dev.wanderingstructures.world;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -135,7 +137,7 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
         }
         if (theme == Theme.WATCHTOWER) {
             for (int y = 1; y < height - 1; y++) {
-                level.setBlock(origin.offset(1, y, 1), Blocks.LADDER.defaultBlockState(), 2);
+                level.setBlock(origin.offset(1, y, 1), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST), 2);
             }
         } else if (width > 9 && random.nextBoolean()) {
             int divider = 2 + random.nextInt(width - 4);
