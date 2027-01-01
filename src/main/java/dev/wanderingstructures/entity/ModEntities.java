@@ -1,0 +1,36 @@
+package dev.wanderingstructures.entity;
+
+import dev.wanderingstructures.WanderingStructures;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModEntities {
+    private static final DeferredRegister<EntityType<?>> TYPES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, WanderingStructures.MOD_ID);
+
+    public static final RegistryObject<EntityType<GuardianMob>> HUNTER = register("hunter", GuardianRole.HUNTER);
+    public static final RegistryObject<EntityType<GuardianMob>> WOODLAND = register("woodland_avenger", GuardianRole.WOODLAND);
+    public static final RegistryObject<EntityType<GuardianMob>> MANOR = register("manor_guard", GuardianRole.MANOR);
+    public static final RegistryObject<EntityType<GuardianMob>> TOWER = register("tower_lord", GuardianRole.TOWER);
+    public static final RegistryObject<EntityType<GuardianMob>> SKY = register("sky_sentinel", GuardianRole.SKY);
+    public static final RegistryObject<EntityType<GuardianMob>> PRIEST = register("dark_priest", GuardianRole.PRIEST);
+
+    private static RegistryObject<EntityType<GuardianMob>> register(String name, GuardianRole role) {
+        return TYPES.register(name, () -> EntityType.Builder
+                .of((EntityType.EntityFactory<GuardianMob>) (type, level) -> new GuardianMob(type, level, role),
+                        MobCategory.MONSTER)
+                .sized(0.72F, 1.95F)
+                .clientTrackingRange(10)
+                .build(WanderingStructures.MOD_ID + ":" + name));
+    }
+
+    public static void register(IEventBus bus) {
+        TYPES.register(bus);
+    }
+
+    private ModEntities() {}
+}
