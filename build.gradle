@@ -64,8 +64,8 @@ processResources {
 }
 
 // ForgeGradle 7's legacy mod scanner expects classes and mods.toml in one dev directory.
-afterEvaluate {
-    tasks.named('runServer') {
+tasks.configureEach {
+    if (name == 'runServer') {
         dependsOn tasks.named('classes')
         doFirst {
             copy {
