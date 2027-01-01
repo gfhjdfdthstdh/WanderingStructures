@@ -15,11 +15,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:enchanted_book",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
           "name": "minecraft:glowstone_dust",
           "weight": 6
         },
