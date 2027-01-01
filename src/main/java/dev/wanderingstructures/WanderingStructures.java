@@ -1,6 +1,7 @@
 package dev.wanderingstructures;
 
 import dev.wanderingstructures.entity.ModEntities;
+import dev.wanderingstructures.entity.PassiveMobRetaliation;
 import dev.wanderingstructures.world.ModFeatures;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
@@ -14,5 +15,6 @@ public final class WanderingStructures {
         BusGroup modBus = context.getModBusGroup();
         ModEntities.register(modBus);
         ModFeatures.register(modBus);
+        PassiveMobRetaliation.register();
     }
 }
