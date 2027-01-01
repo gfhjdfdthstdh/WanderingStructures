@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,7 +71,7 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
             case WATCHTOWER, CRYPT -> Blocks.DEEPSLATE_TILES.defaultBlockState();
             case MANOR, HUNTER_CAMP -> Blocks.SPRUCE_PLANKS.defaultBlockState();
             case SHRINE -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
-            case OBSERVATORY -> Blocks.COPPER_BLOCK.defaultBlockState();
+            case OBSERVATORY -> Blocks.CUT_COPPER.defaultBlockState();
             case QUARRY -> Blocks.OAK_FENCE.defaultBlockState();
             case ROADSIDE_RUIN -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
         };
