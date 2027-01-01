@@ -8,7 +8,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,7 +29,7 @@ public final class GuardianRenderers {
     private static MobRenderer<GuardianMob, HumanoidModel<GuardianMob>> create(EntityRendererProvider.Context context) {
         return new MobRenderer<>(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F) {
             @Override
-            public ResourceLocation getTextureLocation(GuardianMob entity) {
+            public Identifier getTextureLocation(GuardianMob entity) {
                 String texture = switch (entity.getRole()) {
                     case HUNTER -> "textures/entity/illager/pillager.png";
                     case WOODLAND -> "textures/entity/zombie_villager/zombie_villager.png";
@@ -38,7 +38,7 @@ public final class GuardianRenderers {
                     case SKY -> "textures/entity/skeleton/stray.png";
                     case PRIEST -> "textures/entity/witch.png";
                 };
-                return ResourceLocation.withDefaultNamespace(texture);
+                return Identifier.withDefaultNamespace(texture);
             }
         };
     }
