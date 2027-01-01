@@ -101,7 +101,7 @@ public class GuardianMob extends Monster {
             double ratio = getHealth() / getMaxHealth();
             if (ratio < 0.66 && tickCount % 100 == 0) setDeltaMovement(getDeltaMovement().add(0, 0.45, 0));
             if (ratio < 0.33 && tickCount % 70 == 0) {
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
                 target.hurt(damageSources().mobAttack(this), 3.0F);
             }
         }
