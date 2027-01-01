@@ -18,7 +18,15 @@ jobs:
         with:
           gradle-version: '9.3.0'
       - name: Build
-        run: gradle --no-daemon build
+        run: |
+          for attempt in 1 2 3; do
+            gradle --no-daemon build && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build attempt $attempt failed; retrying after dependency cache warm-up..."
+              sleep 15
+            fi
+          done
+          exit 1
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
