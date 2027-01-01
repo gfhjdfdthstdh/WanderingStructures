@@ -1,36 +1,33 @@
 package dev.wanderingstructures.world;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.ChunkGenerator;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguration> {
+public record ProceduralSiteFeature(Theme theme) implements Feature {
+    private static final Codec<Theme> THEME_CODEC = Codec.STRING.xmap(name -> Theme.valueOf(name.toUpperCase(java.util.Locale.ROOT)), theme -> theme.name().toLowerCase(java.util.Locale.ROOT));
+    public static final MapCodec<ProceduralSiteFeature> CODEC = THEME_CODEC.fieldOf("theme").xmap(ProceduralSiteFeature::new, ProceduralSiteFeature::theme);
     public enum Theme {
         WATCHTOWER, MANOR, SHRINE, HUNTER_CAMP, OBSERVATORY, CRYPT, QUARRY, ROADSIDE_RUIN
     }
-
-    private final Theme theme;
-
-    public ProceduralSiteFeature(Codec<NoneFeatureConfiguration> codec, Theme theme) {
-        super(codec);
-        this.theme = theme;
+ 
+    @Override
+    public MapCodec<ProceduralSiteFeature> codec() {
+        return CODEC;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        WorldGenLevel level = context.level();
-        RandomSource random = context.random();
-        BlockPos origin = context.origin();
+    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
 
         int width = switch (theme) {
             case MANOR -> 13 + random.nextInt(3);
