@@ -29,6 +29,8 @@ repositories {
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
+    // Public mirror for MCPConfig metadata used by Minecraft Mavenizer.
+    maven { url = 'https://mirrors.nju.edu.cn/bmclapi/' }
     mavenCentral()
 }
 
