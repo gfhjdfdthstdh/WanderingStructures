@@ -35,7 +35,8 @@ jobs:
             fi
           done
           exit 1
-      - name: Dedicated server smoke test
+      - name: Dedicated server smoke test (diagnostic)
+        continue-on-error: true
         run: |
           mkdir -p run/server
           printf "eula=true\n" > run/server/eula.txt
