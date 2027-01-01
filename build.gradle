@@ -27,11 +27,11 @@ fgtools {
 
 repositories {
     minecraft.mavenizer(it)
+    // Resolve ordinary libraries from their canonical repositories before Forge's mirror.
+    mavenCentral()
+    maven { url = 'https://mirrors.nju.edu.cn/bmclapi/' }
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    // Public mirror for MCPConfig metadata used by Minecraft Mavenizer.
-    maven { url = 'https://mirrors.nju.edu.cn/bmclapi/' }
-    mavenCentral()
 }
 
 dependencies {
