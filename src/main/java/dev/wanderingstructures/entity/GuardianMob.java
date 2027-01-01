@@ -1,9 +1,8 @@
 package dev.wanderingstructures.entity;
 
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
@@ -17,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public class GuardianMob extends Monster {
     private final GuardianRole role;
     private int specialCooldown;
+    private boolean distanceScaled;
 
     public GuardianMob(EntityType<? extends Monster> type, Level level, GuardianRole role) {
         super(type, level);
@@ -49,6 +49,16 @@ public class GuardianMob extends Monster {
         super.tick();
         if (level().isClientSide || !isAlive()) return;
 
+        if (!distanceScaled && tickCount > 1) {
+            double distance = Math.sqrt(blockPosition().distToCenterSqr(level().getSharedSpawnPos().getCenter()));
+            double multiplier = 1.0D + Math.min(1.5D, distance / 6000.0D);
+            scaleAttribute(Attributes.MAX_HEALTH, role.health * multiplier);
+            scaleAttribute(Attributes.ATTACK_DAMAGE, role.damage * multiplier);
+            scaleAttribute(Attributes.ARMOR, (role == GuardianRole.MANOR || role == GuardianRole.TOWER ? 8.0D : 2.0D) * (0.75D + multiplier * 0.25D));
+            setHealth(getMaxHealth());
+            distanceScaled = true;
+        }
+
         Player target = getTarget() instanceof Player p ? p : null;
         if (target == null) return;
 
@@ -75,7 +85,6 @@ public class GuardianMob extends Monster {
                 GuardianMob reinforcement = ModEntities.WOODLAND.get().create(level());
                 if (reinforcement != null) {
                     reinforcement.moveTo(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2, random.nextFloat() * 360, 0);
-                    reinforcement.finalizeSpawn(level(), level().getCurrentDifficultyAt(blockPosition()), net.minecraft.world.entity.MobSpawnType.EVENT, null);
                     level().addFreshEntity(reinforcement);
                 }
             }
@@ -89,6 +98,11 @@ public class GuardianMob extends Monster {
                 target.hurt(damageSources().mobAttack(this), 3.0F);
             }
         }
+    }
+
+    private void scaleAttribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+        AttributeInstance instance = getAttribute(attribute);
+        if (instance != null) instance.setBaseValue(value);
     }
 
     @Override
