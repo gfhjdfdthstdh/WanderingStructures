@@ -35,20 +35,32 @@ jobs:
             fi
           done
           exit 1
-      - name: Dedicated server smoke test (diagnostic)
+      - name: Dedicated server and worldgen feature test
         continue-on-error: true
         run: |
           mkdir -p run/server
           printf "eula=true\n" > run/server/eula.txt
           set +e
-          timeout --signal=INT --kill-after=15s 90s gradle --no-daemon runServer > server.log 2>&1
+          (
+            for attempt in $(seq 1 100); do
+              if grep -q "Done (" server.log 2>/dev/null; then
+                echo "place feature wanderingstructures:crypt 0 100 0"
+                sleep 5
+                echo "stop"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "stop"
+          ) | timeout --signal=INT --kill-after=15s 140s gradle --no-daemon runServer > server.log 2>&1
           status=$?
           set -e
           cat server.log
-          if [ "$status" -ne 124 ] && [ "$status" -ne 130 ] && [ "$status" -ne 0 ]; then
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ] && [ "$status" -ne 130 ]; then
             exit "$status"
           fi
           grep -q "Done (" server.log
+          grep -q "wanderingstructures:crypt" server.log
       - name: Verify packaged mod
         run: |
           python - <<'PY'
