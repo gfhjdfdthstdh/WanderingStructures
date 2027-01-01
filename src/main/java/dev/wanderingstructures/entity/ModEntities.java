@@ -3,6 +3,7 @@ package dev.wanderingstructures.entity;
 import dev.wanderingstructures.WanderingStructures;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -30,6 +31,16 @@ public final class ModEntities {
 
     public static void register(IEventBus bus) {
         TYPES.register(bus);
+        bus.addListener(ModEntities::registerAttributes);
+    }
+
+    private static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(HUNTER.get(), GuardianMob.createAttributes(GuardianRole.HUNTER).build());
+        event.put(WOODLAND.get(), GuardianMob.createAttributes(GuardianRole.WOODLAND).build());
+        event.put(MANOR.get(), GuardianMob.createAttributes(GuardianRole.MANOR).build());
+        event.put(TOWER.get(), GuardianMob.createAttributes(GuardianRole.TOWER).build());
+        event.put(SKY.get(), GuardianMob.createAttributes(GuardianRole.SKY).build());
+        event.put(PRIEST.get(), GuardianMob.createAttributes(GuardianRole.PRIEST).build());
     }
 
     private ModEntities() {}
