@@ -31,7 +31,7 @@ public class GuardianMob extends Monster {
     private int specialCooldown;
     private boolean distanceScaled;
     private boolean treeBoss;
-    private final ServerBossEvent treeBossBar = new ServerBossEvent(
+    private final ServerBossEvent treeBossBar = new ServerBossEvent(getUUID(),
             Component.literal("Разъяренный дуб"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 
     public void awakenAsTreeBoss(Player target) {
