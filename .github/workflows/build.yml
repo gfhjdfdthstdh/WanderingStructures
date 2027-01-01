@@ -31,6 +31,19 @@ jobs:
             fi
           done
           exit 1
+      - name: Dedicated server smoke test
+        run: |
+          mkdir -p run/server
+          printf "eula=true\n" > run/server/eula.txt
+          set +e
+          timeout --signal=INT --kill-after=15s 90s gradle --no-daemon runServer > server.log 2>&1
+          status=$?
+          set -e
+          cat server.log
+          if [ "$status" -ne 124 ] && [ "$status" -ne 130 ] && [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          grep -q "Done (" server.log
       - name: Verify packaged mod
         run: |
           python - <<'PY'
