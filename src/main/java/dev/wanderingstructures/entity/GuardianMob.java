@@ -2,6 +2,7 @@ package dev.wanderingstructures.entity;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -88,7 +89,7 @@ public class GuardianMob extends Monster {
         }
         if (role == GuardianRole.MANOR && getHealth() < getMaxHealth() * 0.35F && specialCooldown-- <= 0) {
             for (int i = 0; i < 2; i++) {
-                GuardianMob reinforcement = ModEntities.WOODLAND.get().create(level());
+                GuardianMob reinforcement = ModEntities.WOODLAND.get().create(level(), EntitySpawnReason.MOB_SUMMONED);
                 if (reinforcement != null) {
                     reinforcement.moveTo(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2, random.nextFloat() * 360, 0);
                     level().addFreshEntity(reinforcement);
