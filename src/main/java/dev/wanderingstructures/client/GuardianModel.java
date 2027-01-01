@@ -102,11 +102,10 @@ public final class GuardianModel extends HumanoidModel<GuardianModel.RenderState
         rootLeft.visible = tree;
         rootRight.visible = tree;
         if (tree) {
-            float swing = (float) Math.sin(state.ageInTicks * 0.08F) * 0.12F;
-            branchLeft.xRot = swing - 0.12F;
-            branchRight.xRot = -swing - 0.12F;
-            branchLeft.zRot = 0.12F + swing;
-            branchRight.zRot = -0.12F - swing;
+            branchLeft.xRot = -0.12F;
+            branchRight.xRot = -0.12F;
+            branchLeft.zRot = 0.12F;
+            branchRight.zRot = -0.12F;
         }
     }
 
