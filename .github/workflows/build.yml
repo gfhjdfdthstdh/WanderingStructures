@@ -49,6 +49,10 @@ jobs:
                   echo "place feature wanderingstructures:$feature 0 100 0"
                   sleep 1
                 done
+                for entity in hunter woodland_avenger manor_guard tower_lord sky_sentinel dark_priest; do
+                  echo "execute if entity @e[type=wanderingstructures:$entity,distance=..100] run say GUARDIAN_CHECK_$entity"
+                  sleep 1
+                done
                 echo "forceload remove all"
                 echo "stop"
                 exit 0
@@ -66,6 +70,9 @@ jobs:
           grep -q "Done (" server.log
           for feature in crypt hunter_camp manor observatory quarry roadside_ruin shrine watchtower; do
             grep -q "Placed .*wanderingstructures:$feature" server.log
+          done
+          for entity in hunter woodland_avenger manor_guard tower_lord sky_sentinel dark_priest; do
+            grep -q "GUARDIAN_CHECK_$entity" server.log
           done
       - name: Verify packaged mod
         run: |

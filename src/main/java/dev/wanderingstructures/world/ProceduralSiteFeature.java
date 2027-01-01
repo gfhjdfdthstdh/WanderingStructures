@@ -82,7 +82,7 @@ public record ProceduralSiteFeature(Theme theme) implements Feature {
 
         if (theme == Theme.CRYPT) {
             buildCrypt(level, origin, width, depth, random);
-            spawnGuardian(level, ModEntities.PRIEST.get(), origin.offset(width / 2, -23, depth / 2), random);
+            spawnGuardian(level, ModEntities.PRIEST.get(), origin.offset(width / 2 - 2, -23, depth / 2), random);
             if (random.nextFloat() < 0.65F) spawnGuardian(level, ModEntities.WOODLAND.get(), origin.offset(width / 2 + 2, -23, depth / 2 + 1), random);
             return true;
         }
