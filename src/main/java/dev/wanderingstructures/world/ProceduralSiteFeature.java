@@ -97,7 +97,7 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
         }
 
         BlockPos chestPos = origin.offset(width / 2, 1, Math.max(2, depth - 2));
-        if (theme == Theme.WATCHTOWER) chestPos = origin.offset(width / 2, Math.max(2, height - 2), depth / 2);
+        if (theme == Theme.WATCHTOWER) chestPos = origin.offset(width / 2, ((height - 2) / 4) * 4 + 1, depth / 2);
         if (theme == Theme.QUARRY) chestPos = origin.offset(width / 2, 1, depth / 2);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
         if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
@@ -114,7 +114,7 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
                     boolean edge = x == 0 || z == 0 || x == width - 1 || z == depth - 1;
                     BlockPos pos = origin.offset(x, y, z);
                     if (theme == Theme.WATCHTOWER && y > 0 && y % 4 == 0) {
-                        if (edge) level.setBlock(pos, roof, 2);
+                        if (edge || x != 1 || z != 1) level.setBlock(pos, roof, 2);
                     } else if (y == height - 1) {
                         if (edge || theme == Theme.OBSERVATORY) level.setBlock(pos, roof, 2);
                     } else if (edge && (theme != Theme.ROADSIDE_RUIN || random.nextFloat() > 0.28F)) {
