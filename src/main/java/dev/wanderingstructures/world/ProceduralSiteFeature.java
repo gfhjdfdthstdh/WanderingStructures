@@ -100,7 +100,7 @@ public final class ProceduralSiteFeature extends Feature<NoneFeatureConfiguratio
 
         BlockPos chestPos = origin.offset(width / 2, 0, Math.max(2, depth - 2));
         if (theme == Theme.WATCHTOWER) chestPos = origin.offset(width / 2, ((height - 2) / 4) * 4 + 1, depth / 2);
-        if (theme == Theme.QUARRY) chestPos = origin.offset(width / 2, 0, depth / 2);
+        if (theme == Theme.QUARRY) chestPos = origin.offset(width - 3, 0, depth - 3);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
         if (level.getBlockEntity(chestPos) instanceof RandomizableContainerBlockEntity chest) {
             chest.setLootTable(ResourceLocation.fromNamespaceAndPath("wanderingstructures", "chests/site_cache"), random.nextLong());
