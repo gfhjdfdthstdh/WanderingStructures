@@ -23,6 +23,11 @@ minecraft {
         register('server') {
             workingDir = file('run/server')
             args '--nogui'
+            mods {
+                wanderingstructures {
+                    source sourceSets.main
+                }
+            }
         }
     }
 }
@@ -49,6 +54,27 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// ForgeGradle 7 expects one directory per development mod. Merge the compiled
+// classes into the resources output for the run configuration and packaged JAR.
+sourceSets.main.output.setClassesDirs(files(sourceSets.main.output.resourcesDir))
+
+tasks.register('stageMainClasses', Copy) {
+    dependsOn tasks.named('compileJava'), tasks.named('processResources')
+    from tasks.named('compileJava').map { it.destinationDirectory }
+    into sourceSets.main.output.resourcesDir
+}
+
+tasks.named('jar') {
+    dependsOn tasks.named('stageMainClasses')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.configureEach {
+    if (name == 'runServer') {
+        dependsOn tasks.named('stageMainClasses')
+    }
 }
 
 processResources {
