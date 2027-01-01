@@ -15,8 +15,16 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 minecraft {
     mappings channel: 'official', version: minecraft_version
-
-
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+            systemProperty 'forge.logging.console.level', 'info'
+        }
+        register('server') {
+            workingDir = file('run/server')
+            args '--nogui'
+        }
+    }
 }
 
 fgtools {
